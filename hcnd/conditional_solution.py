@@ -9,10 +9,9 @@ from torch import Tensor, nn
 class ConditionalNeuralSolution(nn.Module):
     """Represent an interval trajectory without numerical ODE integration.
 
-    The paper constrains the interval solution to equal the post-event state at
-    the left boundary. The internal parameterization of ``N_theta`` is not
-    prescribed, so this implementation combines each node state with a pooled
-    representation of the complete boundary state and two time features.
+    The interval solution is anchored to the post-event state at the left
+    boundary. ``N_theta`` combines each node state with a pooled representation
+    of the complete boundary state and two time features.
     """
 
     def __init__(self, latent_dim: int, dropout: float, time_scale: float) -> None:

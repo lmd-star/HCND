@@ -1,4 +1,4 @@
-"""HCND model assembled from the paper-defined components."""
+"""HCND model and component assembly."""
 
 from __future__ import annotations
 
