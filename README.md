@@ -8,8 +8,6 @@ Irregular multivariate time-series forecasting aims to infer the future joint st
 
 ## Framework
 
-![Overview of Hypergraph-Constrained Neural Dynamics](fig/hcnd-framework.png)
-
 [Download the framework figure as a vector PDF](fig/fig2.pdf).
 
 ## Method at a glance
