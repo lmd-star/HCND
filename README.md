@@ -21,5 +21,3 @@ Irregular multivariate time-series forecasting aims to infer the future joint st
 ## Manuscript
 
 **Hypergraph-Constrained Neural Dynamics for Irregular Multivariate Time-Series Forecasting**
-
-This repository currently provides the HCND framework figure. Additional implementation and reproducibility materials will be added when they are ready for release.

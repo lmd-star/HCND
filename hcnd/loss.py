@@ -1,4 +1,4 @@
-"""Paper-aligned HCND objective, Eqs. (25)--(27)."""
+"""HCND objective, Eqs. (25)--(27)."""
 
 from __future__ import annotations
 

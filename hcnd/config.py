@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class HCNDConfig:
-    """Model parameters reported by the paper and explicit implementation choices."""
+    """Configuration of the HCND architecture and training objective."""
 
     n_variables: int
     latent_dim: int = 128
