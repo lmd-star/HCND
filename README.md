@@ -8,7 +8,7 @@ Irregular multivariate time-series forecasting aims to infer the future joint st
 
 ## Framework
 
-[Download the framework figure as a vector PDF](fig/fig2.pdf).
+![HCND framework](fig/fig2-readme.png)
 
 ## Method at a glance
 
