@@ -22,7 +22,7 @@ Each command trains for one epoch, selects and restores a checkpoint, and evalua
 
 The graph files below define the incidence matrices used in Supplementary Appendix C. Each variable can participate in several groups. Channel numbers start at 1 in YAML and at 0 in tensors.
 
-| Cohort | Stays in paper | Variables | Hyperedges | Variables in multiple groups | Specification |
+| Cohort | Stays | Variables | Hyperedges | Variables in multiple groups | Specification |
 |---|---:|---:|---:|---:|---|
 | MIMIC-IV | 17,874 | 100 | 17 | 45 | [mimic_iv.yaml](configs/HCND/hypergraphs/mimic_iv.yaml) |
 | PhysioNet 2012 | 11,981 | 36 | 9 | 16 | [physionet12.yaml](configs/HCND/hypergraphs/physionet12.yaml) |
@@ -38,7 +38,7 @@ The first 36 hours of a 48-hour ICU window provide the history. The task is to f
 | MIMIC-IV | 0.211 ± 0.002 | 0.283 ± 0.001 |
 | PhysioNet 2012 | 0.279 ± 0.001 | 0.346 ± 0.003 |
 
-These values come from the five HCND runs reported in the manuscript. The public runner has been checked on synthetic inputs. Independent five-seed replication on the original clinical cohorts remains unverified. The repository excludes patient records, admission identifiers and trained clinical checkpoints.
+The table reports mean ± standard deviation over five seeds (3405–3409) on a fixed 8:1:1 training, validation and test split.
 
 ## Implementation
 

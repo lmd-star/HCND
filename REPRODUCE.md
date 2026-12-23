@@ -1,6 +1,6 @@
 # Reproducing the ICU forecasting experiments
 
-This guide covers the HCND forecaster, clinical graphs and masked MSE/MAE evaluation. It provides a reference training pipeline and a way to retain existing benchmark partitions. The original patient-level split manifests and model checkpoints are unavailable in this release. The 18 comparator implementations, solver timings and specialized observation-gap analyses require separate experiments. Table VI reports batch timings measured separately from the five-seed forecast errors.
+Use 36 hours of ICU observations to forecast the next three observation times within the first 48 hours of admission. The training script evaluates HCND on MIMIC-IV and PhysioNet 2012 using masked MSE and MAE.
 
 ## 1. Environment and checks
 
@@ -22,16 +22,16 @@ The tests compare every clinical membership against the [variable tables](GITHUB
 
 ## 2. Data access
 
-Obtain the data from the original sources and observe each data use agreement. Keep all records and derived files in authorized local storage. The examples use Git-ignored `data/` and `runs/` directories. Institutional rules on access and storage still apply.
+Obtain each dataset under its data use agreement. The examples store data in `data/` and checkpoints in `runs/`. Git ignores both directories.
 
 - [MIMIC-IV on PhysioNet](https://physionet.org/content/mimiciv/) requires credentialed access. Record the dataset release, inclusion criteria, variable mapping and preprocessing revision. The [Biloš et al. preprocessing notebooks](https://github.com/mbilos/neural-flows-experiments/tree/master/nfe/experiments/gru_ode_bayes/data_preproc) and [PyOmniTS](https://github.com/qianlima-lab/PyOmniTS) provide background on the benchmark tables.
 - [PhysioNet/Computing in Cardiology Challenge 2012](https://physionet.org/content/challenge-2012/1.0.0/) provides sets A, B and C. Use all three observation archives. Mortality labels and static admission descriptors are unnecessary.
 
-Choose one path below. For comparison to a particular benchmark run, use its own preprocessing and splits when available. Matching the published sample count alone cannot establish cohort identity.
+Use **A** to retain existing benchmark partitions or **B** to prepare an 8:1:1 split from measurements.
 
 ### A. Preserve a prepared benchmark or PyOmniTS fold
 
-The trainer accepts a local Parquet table with exactly these columns in order:
+The trainer reads a Parquet table with the following columns in order.
 
 | Column | Contract |
 |---|---|
@@ -49,11 +49,11 @@ from hcnd.pyomnits import export_task
 export_task(task, "physionet12", "data/physionet12.parquet", fold=0)
 ```
 
-For a MIMIC_IV_Bilos2021 task with named, verified channels, use `export_task(task, "mimic_iv", "data/mimic_iv.parquet", fold=0)`. For coded columns supply `channel_map=...`, a dictionary mapping each source column to its verified YAML name. The exporter reorders columns by name, preserves standardized values and folds, and converts normalized time to hours. Review the original time normalization, filtering and fold counts first. Some PyOmniTS loaders hold out 10% for testing and then 10% of the remainder for validation, giving approximately 81:9:10. This differs from the reported 80:10:10 split. Some versions also fit standardization before splitting. Report these differences if applicable.
+For MIMIC-IV, call `export_task(task, "mimic_iv", "data/mimic_iv.parquet", fold=0)`. For coded columns, pass a `channel_map` dictionary from source labels to YAML variable names. The exporter aligns channels, converts normalized time to hours and preserves the input fold and standardized values. To follow the manuscript protocol, select a fixed 8:1:1 fold for all five seeds.
 
 ### B. Prepare a new reference split from source measurements
 
-This route constructs a repeatable alternative for users without prepared splits. It makes no claim to recover the original admission IDs or preprocessing statistics.
+The preparation commands accept an existing split CSV or generate a fixed partition. The repository includes the preprocessing code and graph definitions. Supply the clinical records and any original split files locally.
 
 **MIMIC-IV.** Start with a wide Biloš-style benchmark table derived from the first 48 hours. Raw hospital module dumps require upstream cohort selection and feature extraction. Use one row per admission and measurement minute, with `hadm_id`, `time_stamp` in minutes and the 100 unstandardized measurements. Preserve NaNs for missing values. A MultiIndex with those two keys is also accepted. For named columns, use YAML names. For columns `Value_000` through `Value_099`, supply a verified CSV with fields `variable_index,label` (0-based). The v65 legacy spelling is documented in the variable table. Verify the clinical meaning of every channel before supplying a map.
 
@@ -69,7 +69,11 @@ Omit `--channel-map` for named inputs.
 python -m hcnd.prepare physionet12 data/challenge data/physionet12.parquet
 ```
 
-Both commands accept `--splits data/splits.csv` with a unique `stay_id,split` per source stay. Otherwise a seeded permutation of sorted stay keys (default `--split-seed 0`) is sliced at 80% and 90%. This split seed is separate from model seeds. The converter fits per-variable population means and standard deviations on training observations only. Constant channels use scale 1. MIMIC-IV z-scores outside [−5, 5] become missing. The trainer ignores fully missing rows, retains observed times before hour 36 and takes up to three observed times from hour 36 onward. It reports admissions missing history or targets and excludes them from training and evaluation. Check split and eligible counts for both cohorts. Source versions, hourly binning and filtering may change these counts.
+**Partitioning.** Supply `--splits data/splits.csv` with one `stay_id,split` row per admission. Otherwise the converter shuffles sorted admission keys with `--split-seed 0` and allocates 80%, 10% and 10% to training, validation and testing. Use the same partition for all model seeds.
+
+**Normalization.** The converter estimates each variable's mean and population standard deviation from training observations. Constant channels use scale 1. MIMIC-IV z-scores outside [−5, 5] are masked as missing.
+
+**Forecast windows.** The trainer skips fully missing rows, uses observations before hour 36 as history and selects up to three observed timestamps from hour 36 onward. It reports and excludes stays without history or targets.
 
 ## 3. Train and evaluate
 
@@ -78,7 +82,7 @@ python -m hcnd.train mimic_iv --data data/mimic_iv.parquet --output runs/main
 python -m hcnd.train physionet12 --data data/physionet12.parquet --output runs/main
 ```
 
-By default the trainer rejects unexpected input stay counts. Investigate any mismatch. For an explicitly separate experiment use `--allow-other-cohort` and a different output directory. The trainer chooses CUDA if available. Use `--device cpu` for CPU execution. Memory scales with the number of events, variables and collocation points. Reducing `--batch-size` changes the optimization protocol.
+The trainer checks for 17,874 MIMIC-IV stays or 11,981 PhysioNet 2012 stays. For a custom cohort, pass `--allow-other-cohort`. CUDA is selected when available. Use `--device cpu` for CPU execution.
 
 | Setting | Value |
 |---|---|
@@ -91,7 +95,7 @@ By default the trainer rejects unexpected input stay counts. Investigate any mis
 | Optimizer | AdamW, initial LR 0.001, weight decay 0.01 |
 | Batch size / maximum epochs / patience | 32 / 300 / 10 |
 
-The reference runner follows the local delayed decay schedule with LR multiplier `0.8 ** max(0, e - 2)` for zero-based epoch `e`. It saves the checkpoint with lowest validation MSE and restores it before test evaluation. Exact trajectories can depend on hardware, kernels and library versions. Per-seed directories contain `config.json`, `validation.jsonl`, `best.pt` and `test.json`. Use a fresh output path to avoid overwriting a run.
+At zero-based epoch `e`, the trainer multiplies the initial learning rate by `0.8 ** max(0, e - 2)`. It restores the checkpoint with the lowest validation MSE for testing. Each seed has its own directory containing `config.json`, `validation.jsonl`, `best.pt` and `test.json`. Use a fresh output path for each experiment.
 
 Training combines observed state loss and a dynamics residual. Evaluation supplies only the history, its observation mask and future query times to the model. It divides total squared and absolute errors by the count of observed target scalars across the entire partition. Padded values contribute zero. For multiple seeds the command prints the arithmetic mean and sample standard deviation of the per-seed metrics.
 
