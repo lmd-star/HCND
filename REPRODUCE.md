@@ -1,6 +1,6 @@
 # Reproducing the ICU forecasting experiments
 
-This guide covers the HCND forecaster, clinical graphs and masked MSE/MAE evaluation. It provides a reference training pipeline and a way to retain existing benchmark partitions. The original patient-level split manifests and model checkpoints are unavailable in this release. The 18 comparator implementations, solver timings and specialized observation-gap analyses require separate experiments.
+This guide covers the HCND forecaster, clinical graphs and masked MSE/MAE evaluation. It provides a reference training pipeline and a way to retain existing benchmark partitions. The original patient-level split manifests and model checkpoints are unavailable in this release. The 18 comparator implementations, solver timings and specialized observation-gap analyses require separate experiments. Table VI reports batch timings measured separately from the five-seed forecast errors.
 
 ## 1. Environment and checks
 
@@ -61,7 +61,7 @@ This route constructs a repeatable alternative for users without prepared splits
 python -m hcnd.prepare mimic_iv data/timeseries_100.parquet data/mimic_iv.parquet --channel-map data/variable_map_100.csv
 ```
 
-Omit `--channel-map` for named inputs. The local v2.2 efficiency-test cohort contained 17,123 stays. It cannot validate the 17,874-stay accuracy result.
+Omit `--channel-map` for named inputs.
 
 **PhysioNet 2012.** Place `set-a.tar.gz`, `set-b.tar.gz` and `set-c.tar.gz` under `data/challenge/`. Records are read directly from the archives. This converter averages repeated readings for each channel in each hour, uses just the 36 dynamic variables and retains the last occupied hour. A pre-aggregated Parquet table with `RecordID`, `Time` in hours and named measurements is also supported. The converter maps Urine, TroponinI and TroponinT to their YAML names.
 
