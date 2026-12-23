@@ -1,0 +1,123 @@
+dataset: MIMIC-IV
+index_base: 1
+source_time_scale: 48
+source_time_unit: hour
+variables:
+  - PO Intake
+  - Insulin - Regular
+  - Solution
+  - OR Crystalloid Intake
+  - Cefazolin
+  - Heparin Sodium (Prophylaxis)
+  - Hydromorphone (Dilaudid)
+  - Vancomycin
+  - Pantoprazole (Protonix)
+  - Hydralazine
+  - NaCl 0.9%
+  - Anion Gap
+  - Bicarbonate
+  - Calcium, Total
+  - Chloride
+  - Creatinine
+  - Glucose
+  - Magnesium
+  - Phosphate
+  - Potassium
+  - Sodium
+  - Urea Nitrogen
+  - Hematocrit
+  - Hemoglobin
+  - MCH
+  - MCV
+  - Platelet Count
+  - RDW
+  - Red Blood Cells
+  - White Blood Cells
+  - PT
+  - PTT
+  - pH
+  - Specific Gravity
+  - Base Excess
+  - Calculated Total CO2
+  - pCO2
+  - pO2
+  - Lactate
+  - Void
+  - OR EBL
+  - OR Urine
+  - Foley
+  - Emesis
+  - Potassium Chloride
+  - Gastric Meds
+  - Heparin Sodium
+  - Furosemide (Lasix)
+  - Propofol
+  - GT Flush
+  - Free Water
+  - Piperacillin/Tazobactam (Zosyn)
+  - Pre-Admission/Non-ICU Intake
+  - Dextrose 5%
+  - LR
+  - Norepinephrine
+  - Albumin
+  - Basophils
+  - Eosinophils
+  - Lymphocytes
+  - Monocytes
+  - Neutrophils
+  - Alanine Aminotransferase (ALT)
+  - Alkaline Phosphatase
+  - Asparate Aminotransferase (AST)
+  - Bilirubin, Total
+  - Pre-Admission
+  - Acetaminophen-IV
+  - Magnesium Sulfate
+  - Insulin - Humalog
+  - Insulin - Glargine
+  - Fentanyl
+  - Magnesium Sulfate (Bolus)
+  - Fentanyl (Concentrate)
+  - Calcium Gluconate
+  - K Phos
+  - Cefepime
+  - Piggyback
+  - Morphine Sulfate
+  - Sterile Water
+  - OR Cell Saver Intake
+  - Phenylephrine
+  - Nitroglycerin
+  - KCL (Bolus)
+  - Albumin 5%
+  - Oral Gastric
+  - Metoprolol
+  - Lorazepam (Ativan)
+  - D5 1/2NS
+  - Straight Cath
+  - TF Residual
+  - Packed Red Blood Cells
+  - Dexmedetomidine (Precedex)
+  - Midazolam (Versed)
+  - Nasogastric
+  - Pantoprazole (Protonix) Continuous
+  - Stool
+  - Ceftriaxone
+  - TF Residual Output
+  - Fecal Bag
+hyperedges:
+  renal_function_and_urine: [16, 22, 34, 40, 42, 43, 48, 90]
+  electrolyte_balance: [11, 13, 14, 15, 18, 19, 20, 21, 45, 55, 69, 73, 75, 76, 84, 89]
+  acid_base_status_and_oxygenation: [12, 13, 15, 33, 35, 36, 37, 38, 39]
+  glucose_control_and_nutrition: [1, 2, 17, 50, 51, 54, 70, 71, 89, 91, 99]
+  erythrocyte_function_and_oxygen_delivery: [23, 24, 25, 26, 28, 29, 38, 81, 92]
+  coagulation_and_anticoagulation: [6, 27, 31, 32, 41, 47, 92]
+  leukocyte_and_infection_response: [5, 8, 30, 52, 58, 59, 60, 61, 62, 77, 98]
+  hepatic_and_protein_function: [31, 57, 63, 64, 65, 66, 85]
+  hemodynamics_and_resuscitation: [3, 4, 10, 11, 39, 41, 48, 55, 56, 82, 83, 85, 87, 92]
+  antiinfective_therapy: [5, 8, 52, 77, 78, 98]
+  sedation_and_analgesia: [7, 49, 68, 72, 74, 79, 88, 93, 94]
+  gastrointestinal_support_and_output: [1, 9, 44, 46, 50, 86, 91, 95, 96, 97, 99, 100]
+  fluid_and_nutrition_input: [1, 3, 4, 11, 50, 51, 53, 54, 55, 78, 80, 85, 89]
+  measured_output_and_drainage: [40, 41, 42, 43, 44, 67, 86, 90, 91, 95, 97, 99, 100]
+  electrolyte_replacement_therapy: [45, 69, 73, 75, 76, 84]
+  perioperative_fluid_blood_and_output: [4, 41, 42, 49, 81, 82, 92]
+  infusion_carriers_and_diluents: [3, 11, 54, 78, 80, 89]

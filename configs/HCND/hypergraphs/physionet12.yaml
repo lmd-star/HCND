@@ -1,0 +1,51 @@
+dataset: PhysioNet'12
+index_base: 1
+source_time_scale: 48
+source_time_unit: hour
+variables:
+  - Albumin
+  - ALP
+  - ALT
+  - AST
+  - Bilirubin
+  - BUN
+  - Cholesterol
+  - Creatinine
+  - DiasABP
+  - FiO2
+  - GCS
+  - Glucose
+  - HCO3
+  - HCT
+  - HR
+  - K
+  - Lactate
+  - Mg
+  - MAP
+  - MechVent
+  - Na
+  - NIDiasABP
+  - NIMAP
+  - NISysABP
+  - PaCO2
+  - PaO2
+  - pH
+  - Platelets
+  - RespRate
+  - SaO2
+  - SysABP
+  - Temp
+  - TropI
+  - TropT
+  - Urine output
+  - WBC
+hyperedges:
+  hemodynamics_and_systemic_perfusion: [9, 15, 17, 19, 22, 23, 24, 31, 35]
+  ventilation_and_oxygenation: [10, 20, 25, 26, 27, 29, 30]
+  renal_function_and_fluid_electrolyte_balance: [6, 8, 13, 16, 18, 21, 35]
+  acid_base_and_electrolyte_regulation: [13, 16, 17, 18, 21, 25, 27]
+  hepatic_protein_and_lipid_chemistry: [1, 2, 3, 4, 5, 7]
+  hematology_and_inflammatory_response: [14, 28, 32, 36]
+  metabolic_stress: [12, 13, 17, 32]
+  bedside_severity_and_organ_support: [11, 19, 20, 29, 30, 32]
+  myocardial_injury_and_circulation: [9, 15, 17, 19, 31, 33, 34]

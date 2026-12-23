@@ -95,7 +95,9 @@ def rollout_hcnd(
         nonlocal historical_stats
         if not chunk_states or residual_module is None:
             return
-        chunk_stats = residual_module(
+        # Recompute the collocation graph during backward on long histories.
+        chunk_stats = checkpoint(
+            residual_module, use_reentrant=False,
             boundary_state=torch.stack(chunk_states, dim=1),
             start_time=torch.stack(chunk_starts, dim=1),
             end_time=torch.stack(chunk_ends, dim=1),

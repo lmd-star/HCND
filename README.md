@@ -1,23 +1,55 @@
-# Hypergraph-Constrained Neural Dynamics (HCND)
+# Hypergraph-Constrained Neural Dynamics for Irregular Clinical Time-Series Forecasting
 
-Project repository: <https://github.com/lmd-star/HCND>
+**HCND** forecasts physiological measurements at irregular query times. Each observed value updates its variable's latent state. Between observations, a conditional neural solution describes how that state evolves. A clinical hypergraph couples variables that belong to overlapping physiological systems during training.
 
-## Abstract
+[Reproduction guide](REPRODUCE.md) · [Clinical variables and units](GITHUB_HYPERGRAPH_TABLES.md) · [Model API](hcnd/model.py) · [Framework PDF](fig/fig2.pdf)
 
-Irregular multivariate time-series forecasting aims to infer the future joint state of continuously evolving variables from sparse and asynchronous observations. The problem is inherently underdetermined: the same discrete observations may be consistent with multiple continuous trajectories, while purely data-driven models provide no explicit mechanism for enforcing known high-order relations among variables. Differential equations can narrow this solution space by constraining state evolution, but explicit governing equations are unavailable for many complex systems. We introduce *Hypergraph-Constrained Neural Dynamics* (HCND), a general framework that transforms domain-knowledge-defined variable groups into structural constraints on continuous state evolution. HCND represents high-order relations with a variable hypergraph and uses its Laplacian as a cross-variable coupling operator. Combining this operator with node-local dynamics yields a knowledge-defined state equation. Asynchronous observation events trigger variable-level boundary-state updates, and a conditional neural solution uses each updated state as an exact boundary to represent the continuous trajectory between events. Through automatic differentiation, HCND minimizes the state-equation residual at inter-event collocation points, thereby using high-order variable relations to constrain unobserved continuous trajectories. This design enables prediction along constrained trajectories without numerical ordinary differential equation integration. Experiments on four real-world datasets spanning healthcare, biomechanics, and climate science demonstrate competitive performance in irregular multivariate time-series forecasting.
+![HCND architecture showing observation updates, the clinical hypergraph, continuous dynamics and query-time decoding](fig/fig2-readme.png)
 
-## Framework
+## Quick start
 
-![HCND framework](fig/fig2-readme.png)
+From a checkout of this repository with Python 3.10, run the following commands in a fresh environment. The two smoke tests use synthetic records and run on CPU.
 
-## Method at a glance
+```bash
+python -m pip install -r requirements.txt
+python -m hcnd.train mimic_iv --smoke --output runs/smoke
+python -m hcnd.train physionet12 --smoke --output runs/smoke
+```
 
-- Asynchronous observations trigger variable-level boundary-state updates.
-- A domain-informed hypergraph Laplacian encodes high-order relations among variables.
-- A conditional neural solution represents the continuous trajectory from each event boundary.
-- Automatic differentiation evaluates the dynamics residual at inter-event collocation points.
-- Variable-specific decoders produce the multivariate state at an arbitrary query time.
+Each command trains for one epoch, selects and restores a checkpoint, and evaluates masked forecast error. Use a new output directory for repeat runs. For real cohorts, see [data preparation, five-seed training and evaluation](REPRODUCE.md).
 
-## Manuscript
+## Clinical hypergraphs
 
-**Hypergraph-Constrained Neural Dynamics for Irregular Multivariate Time-Series Forecasting**
+The graph files below define the incidence matrices used in Supplementary Appendix C. Each variable can participate in several groups. Channel numbers start at 1 in YAML and at 0 in tensors.
+
+| Cohort | Stays in paper | Variables | Hyperedges | Variables in multiple groups | Specification |
+|---|---:|---:|---:|---:|---|
+| MIMIC-IV | 17,874 | 100 | 17 | 45 | [mimic_iv.yaml](configs/HCND/hypergraphs/mimic_iv.yaml) |
+| PhysioNet 2012 | 11,981 | 36 | 9 | 16 | [physionet12.yaml](configs/HCND/hypergraphs/physionet12.yaml) |
+
+[Full tables](GITHUB_HYPERGRAPH_TABLES.md) list channel indices, clinical units, subsystem definitions and all memberships. The [loader](hcnd/clinical.py) checks graph coverage, index bounds and overlap counts.
+
+## Forecasting results reported in the manuscript
+
+The first 36 hours of a 48-hour ICU window provide the history. The task is to forecast the next three irregular observation times. Errors are measured over observed target entries in standardized units. Lower values indicate better forecasts.
+
+| Cohort | MSE (mean ± SD) | MAE (mean ± SD) |
+|---|---:|---:|
+| MIMIC-IV | 0.211 ± 0.002 | 0.283 ± 0.001 |
+| PhysioNet 2012 | 0.279 ± 0.001 | 0.346 ± 0.003 |
+
+These values come from the five HCND runs reported in the manuscript. The public runner has been checked on synthetic inputs. Independent five-seed replication on the original clinical cohorts remains unverified. The repository excludes patient records, admission identifiers and trained clinical checkpoints.
+
+## Implementation
+
+| Component | Source |
+|---|---|
+| Sparse measurement updates | [event_update.py](hcnd/event_update.py) |
+| Hypergraph Laplacian and node-local dynamics | [hypergraph.py](hcnd/hypergraph.py), [dynamics.py](hcnd/dynamics.py) |
+| Continuous trajectories and collocation | [conditional_solution.py](hcnd/conditional_solution.py), [objective.py](hcnd/objective.py) |
+| Event sequence, variable-specific forecasts and objective | [rollout.py](hcnd/rollout.py), [decoder.py](hcnd/decoder.py), [loss.py](hcnd/loss.py) |
+| Data preparation and experiments | [prepare.py](hcnd/prepare.py), [pyomnits.py](hcnd/pyomnits.py), [train.py](hcnd/train.py) |
+
+**Manuscript authors**
+
+Mengdi Liu, Qiang Li, Weijie Wang, Shaopeng Zhang, Qingliang Chen, and Weizhi Nie.
